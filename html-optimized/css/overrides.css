@@ -1,0 +1,14 @@
+/* No-JS replacements for behaviour that used scripts in the original site */
+html{scroll-behavior:smooth}
+.sb-toggle-left{text-decoration:none}
+
+/* Lazy-load classes were revealed by JS; show content directly */
+.lazy,.owl-lazy,.lazyloadp,.owl-carousel .owl-item .owl-lazy{opacity:1!important}
+
+/* Banner slider (vanilla JS replacement for owlCarousel) */
+@keyframes vnFade{from{opacity:0}to{opacity:1}}
+.fs-slider-home>.item.hide{display:none}
+.fs-slider-home .owl-dot{cursor:pointer}
+
+/* Embedded maps never exceed the viewport */
+iframe{max-width:100%}
