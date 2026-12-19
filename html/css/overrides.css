@@ -12,3 +12,17 @@ html{scroll-behavior:smooth}
 
 /* Embedded maps never exceed the viewport */
 iframe{max-width:100%}
+
+/* Lightbox */
+.vn-lb{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center}
+.vn-lb.open{display:flex}
+.vn-lb figure{margin:0;max-width:92vw;text-align:center}
+.vn-lb img{max-width:92vw;max-height:84vh;object-fit:contain;background:#111}
+.vn-lb figcaption{color:#fff;font-size:14px;margin-top:10px}
+.vn-lb button{position:absolute;border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;line-height:1;border-radius:3px}
+.vn-lb button:hover{background:#cc3300}
+.vn-lb-x{top:14px;right:14px;width:40px;height:40px;font-size:30px}
+.vn-lb-p,.vn-lb-n{top:50%;margin-top:-25px;width:44px;height:50px;font-size:36px}
+.vn-lb-p{left:14px}.vn-lb-n{right:14px}
+.vn-lb.single .vn-lb-p,.vn-lb.single .vn-lb-n,.vn-lb.single .vn-lb-c{display:none}
+.vn-lb-c{position:absolute;top:22px;left:20px;color:#fff;font-size:14px}

@@ -280,4 +280,49 @@
   $$('.projectlist_slide').forEach(el => owlLite(el, {
     center: false, items: [[0, 1.5], [600, 3]], margin: [[0, 20], [600, 30]], autoplay: 4000, nav: true
   }));
+
+  // 6. Lightbox cho gallery (a[data-lightbox])
+  (() => {
+    let box, img, cap, cnt, list = [], idx = 0;
+    const build = () => {
+      box = div('vn-lb');
+      box.innerHTML = '<button class="vn-lb-x" aria-label="Đóng">&times;</button><button class="vn-lb-p" aria-label="Trước">&#8249;</button><button class="vn-lb-n" aria-label="Sau">&#8250;</button><figure><img alt=""><figcaption></figcaption></figure><span class="vn-lb-c"></span>';
+      img = box.querySelector('img'); cap = box.querySelector('figcaption'); cnt = box.querySelector('.vn-lb-c');
+      box.addEventListener('click', e => {
+        if (e.target.closest('.vn-lb-p')) go(-1);
+        else if (e.target.closest('.vn-lb-n')) go(1);
+        else if (!e.target.closest('img')) close();
+      });
+      document.body.appendChild(box);
+    };
+    const show = () => {
+      const a = list[idx];
+      img.src = a.href; cap.textContent = a.title || '';
+      cnt.textContent = (idx + 1) + ' / ' + list.length;
+      box.classList.toggle('single', list.length < 2);
+    };
+    const go = d => { idx = (idx + d + list.length) % list.length; show(); };
+    const close = () => { box.classList.remove('open'); document.documentElement.style.overflow = ''; img.removeAttribute('src'); };
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-lightbox]');
+      if (!a || !/\.(jpe?g|png|webp|gif)$/i.test(a.getAttribute('href') || '')) return;
+      e.preventDefault();
+      if (!box) build();
+      const seen = new Set();
+      list = $$('a[data-lightbox="' + a.dataset.lightbox + '"]').filter(x => {
+        if (x.closest('.cloned') || seen.has(x.href)) return false;
+        seen.add(x.href); return true;
+      });
+      idx = Math.max(0, list.findIndex(x => x.href === a.href));
+      show();
+      box.classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
+    });
+    document.addEventListener('keydown', e => {
+      if (!box || !box.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 'ArrowRight') go(1);
+    });
+  })();
 })();
