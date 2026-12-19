@@ -152,4 +152,132 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
+
+  /* ---------- 5. Detail-page carousels ----------
+     Vanilla re-implementation of owlCarousel's loop + center mode. It builds the same DOM
+     (.owl-stage-outer > .owl-stage > .owl-item[.active][.center][.cloned]) so the original CSS
+     (grey overlay on side slides, nav buttons, ...) applies unchanged. */
+  const div = cls => {
+    const d = document.createElement('div');
+    d.className = cls;
+    return d;
+  };
+  // Pick the value for the widest breakpoint that fits the window: [[minWidth, value], ...]
+  const responsive = (table, w) => table.reduce((val, [min, v]) => (w >= min ? v : val), table[0][1]);
+
+  const owlLite = (root, cfg) => {
+    const real = [...root.children].filter(el => el.classList.contains('item'));
+    real.forEach(el => el.classList.remove('item_block', 'hide'));
+    const n = real.length;
+    if (n < 2) return null;
+
+    root.classList.add('owl-carousel', 'owl-theme', 'owl-loaded');
+    if (cfg.center) root.classList.add('owl-center');
+
+    const side = Math.ceil(Math.max(...cfg.items.map(i => i[1]))) + 2; // clones on each side
+    const outer = div('owl-stage-outer');
+    const stage = div('owl-stage');
+    outer.appendChild(stage);
+
+    const wrap = (el, idx, cloned) => {
+      const box = div('owl-item' + (cloned ? ' cloned' : ''));
+      box.dataset.index = String(idx);
+      box.appendChild(el);
+      return box;
+    };
+    const mod = (a, m) => ((a % m) + m) % m;
+    const boxes = [];
+    for (let i = -side; i < 0; i++) boxes.push(wrap(real[mod(i, n)].cloneNode(true), mod(i, n), true));
+    real.forEach((el, i) => boxes.push(wrap(el, i, false)));
+    for (let i = 0; i < side; i++) boxes.push(wrap(real[i % n].cloneNode(true), i % n, true));
+    boxes.forEach(b => stage.appendChild(b));
+    root.appendChild(outer);
+
+    let cur = 0;                 // real index shown in the centre / first position
+    let pos = side;              // index inside `boxes`
+    let v = 1, m = 0, itemW = 0, timer;
+
+    const layout = () => {
+      const w = window.innerWidth;
+      v = responsive(cfg.items, w);
+      m = responsive(cfg.margin, w);
+      const W = outer.clientWidth;
+      itemW = (W + m) / v - m;
+      boxes.forEach(b => { b.style.width = itemW + 'px'; b.style.marginRight = m + 'px'; });
+      stage.style.width = boxes.length * (itemW + m) + 'px';
+      place(false);
+    };
+    const place = animate => {
+      const W = outer.clientWidth;
+      const x = -(pos * (itemW + m)) + (cfg.center ? (W - itemW) / 2 : 0);
+      stage.style.transition = animate ? '0.25s' : '0s';
+      stage.style.transform = 'translate3d(' + x + 'px,0,0)';
+      const first = cfg.center ? pos - Math.floor((v - 1) / 2) : pos;
+      boxes.forEach((b, i) => {
+        b.classList.toggle('active', i >= first && i < first + Math.ceil(v));
+        b.classList.toggle('center', cfg.center && i === pos);
+      });
+    };
+    const settle = () => {       // jump (without animation) from a clone back to the real item
+      if (pos < side || pos >= side + n) {
+        pos = side + mod(pos - side, n);
+        place(false);
+      }
+    };
+    const move = delta => {
+      pos += delta;
+      cur = mod(pos - side, n);
+      place(true);
+      setTimeout(settle, 270);
+    };
+    const to = i => {
+      let d = mod(i, n) - cur;
+      if (d > n / 2) d -= n;
+      if (d < -n / 2) d += n;
+      move(d);
+    };
+    const restart = () => {
+      clearInterval(timer);
+      if (cfg.autoplay) timer = setInterval(() => move(1), cfg.autoplay);
+    };
+
+    if (cfg.nav) {
+      const nav = div('owl-nav');
+      const prev = div('owl-prev');
+      const next = div('owl-next');
+      prev.textContent = '‹';
+      next.textContent = '›';
+      prev.addEventListener('click', () => { move(-1); restart(); });
+      next.addEventListener('click', () => { move(1); restart(); });
+      nav.append(prev, next);
+      const controls = div('owl-controls'); // the original CSS targets `.owl-controls .owl-nav`
+      controls.appendChild(nav);
+      root.appendChild(controls);
+    }
+    window.addEventListener('resize', layout);
+    layout();
+    restart();
+    return { to: i => { to(i); restart(); }, root };
+  };
+
+  const slide = $('.owl_slide');
+  const slideCar = slide && owlLite(slide, {
+    center: true, items: [[0, 1], [600, 2]], margin: [[0, 0]], autoplay: 4000, nav: false
+  });
+  const thumb = $('.owl_slide_thumb');
+  if (thumb) {
+    const thumbCar = owlLite(thumb, {
+      center: true, items: [[0, 3], [769, 5]], margin: [[0, 10]], autoplay: 4000, nav: true
+    });
+    // original markup used onclick="project_slide(i)" on each thumbnail
+    if (thumbCar) {
+      thumb.addEventListener('click', e => {
+        const box = e.target.closest('.owl-item');
+        if (box && slideCar) slideCar.to(Number(box.dataset.index));
+      });
+    }
+  }
+  $$('.projectlist_slide').forEach(el => owlLite(el, {
+    center: false, items: [[0, 1.5], [600, 3]], margin: [[0, 20], [600, 30]], autoplay: 4000, nav: true
+  }));
 })();
