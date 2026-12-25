@@ -26,3 +26,29 @@ iframe{max-width:100%}
 .vn-lb-p{left:14px}.vn-lb-n{right:14px}
 .vn-lb.single .vn-lb-p,.vn-lb.single .vn-lb-n,.vn-lb.single .vn-lb-c{display:none}
 .vn-lb-c{position:absolute;top:22px;left:20px;color:#fff;font-size:14px}
+
+/* Keep photo proportions instead of stretching them */
+.sodo img,img[src*="strengths2/cat/"],img[src*="strengths2/compress/camket"]{object-fit:contain!important}
+img[src*="bg_breadcrumb"],img[src*="screenshot_1729672879"],img[src*="/images/news/"]{object-fit:cover!important}
+
+/* Dark overlay: keep the white menu and headings readable on photo banners */
+.fs-slider-home .item{overflow:hidden}
+.fs-slider-home .item::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.75) 0,rgba(0,0,0,.45) 18%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.35) 100%)}
+.fs-slider-home .item .content{z-index:2}
+.breadcrumbs .breadcrumbs_inner::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.75) 0,rgba(0,0,0,.5) 40%,rgba(0,0,0,.5) 100%)}
+.breadcrumbs .breadcrumbs_inner::after{z-index:2!important}
+.breadcrumbs .breadcrumbs_inner .breadcrumbs_wrapper{z-index:3}
+.bg_cat_project .bg_cat_project_inner{position:relative}
+.bg_cat_project .bg_cat_project_inner::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:rgba(0,0,0,.55)}
+.bg_cat_project .bg_cat_project_inner img{display:block;width:100%;object-fit:cover}
+
+/* Homepage header sits on a darkened banner, and on a dark bar once scrolled: white menu text */
+body:has(.fs-slider-home) .header_wrapper .top_menu ul.menu>li>a{color:#fff!important}
+body:has(.fs-slider-home) .header_wrapper .top_menu ul.menu>li:hover>a,
+body:has(.fs-slider-home) .header_wrapper .top_menu ul.menu>li.activated>a{color:var(--main-color)!important}
+body:has(.fs-slider-home) .header_wrapper .search_home .button_a,
+body:has(.fs-slider-home) .header_wrapper .search_home .button_a *{color:#fff!important;fill:#fff!important}
+
+/* Project pages: keep the decorative image faint and behind the quote so the text stays readable */
+.block-strengths-simple2 .list_item_str .title,.block-strengths-simple2 .list_item_str .summary{position:relative;z-index:2}
+.block-strengths-simple2 .img_cat{opacity:.12;z-index:0;pointer-events:none}
